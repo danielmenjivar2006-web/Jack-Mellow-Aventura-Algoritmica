@@ -76,8 +76,8 @@ Los enlaces siguientes documentan los aportes que quedaron fusionados mediante P
 |---|---|---|
 | Daniel Menjivar — @danielmenjivar2006-web | Coordinación del repositorio e integración de cambios | [Repositorio e historial](../../commits/main) |
 | Ariela Argueta — @arielaargueta | Copia profunda y restauración del estado | [PR #1](../../pull/1) |
-| Milena Portillo | Pruebas adicionales de integración | [PR #2](../../pull/2) |
-| @avggutierrez05-star | Validaciones y mejoras del árbol de misiones | [PR #3](../../pull/3) |
+| Milena Portillo — @milenaph06-cell | Pruebas adicionales de integración | [PR #2](../../pull/2) |
+| Rama `cp3-avggutierrez05-star` | Validaciones y mejoras del árbol de misiones; autoría individual por confirmar | [PR #3](../../pull/3) |
 
 **Pendiente de verificar con el equipo:** contribuciones individuales que no aparecen en estos Pull Requests. No se asignan automáticamente a una persona sin comprobar la autoría.
 
