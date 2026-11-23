@@ -71,9 +71,10 @@ evidencia_ejecucion.txt
 
 | Integrante / GitHub | Aporte real | Commits / PR |
 |---|---|---|
-| Integrante 1 | Grafo y navegación | Pendiente |
-| Integrante 2 | Árbol de misiones | Pendiente |
-| Integrante 3 | Estado del mundo | Pendiente |
-| Integrante 4 | Integración, pruebas y documentación | Pendiente |
+Daniel Menjivar
+| Giselle Ramirez | Grafo y navegación |
+| Valeria Gutierrez | Árbol de misiones |
+| Ariela Argueta | Estado del mundo |
+| Milena Portillo | Integración, pruebas y documentación |
 
-La tabla debe completarse con las contribuciones **efectivamente realizadas**. No atribuir trabajo no realizado. El tag final del repositorio será `checkpoint-3`.
+
