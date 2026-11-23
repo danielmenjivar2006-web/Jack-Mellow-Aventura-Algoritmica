@@ -30,13 +30,13 @@ La clase `Grafo` usa un **diccionario de conjuntos de adyacencia** y sirve para 
 
 Complejidad: agregar nodo **O(1)** promedio; conectar **O(1)** promedio; BFS y DFS **O(V + E)** para recorridos de adyacencia (la implementación ordena vecinos al mostrarlos, lo que añade coste de ordenación por vértice); memoria **O(V + E)**.
 
-![Mapa del grafo](diagramas/mapa_grafo.png)
+[Ver diagrama del mapa del grafo (Mermaid)](diagramas/mapa_grafo.md)
 
 ## Árbol — `misiones.py`
 
 `ArbolMisiones` representa las dependencias de la aventura: **Iniciar → Explorar → Capa Invisible → Llave dorada → Dracor**. El árbol es apropiado porque cada misión requiere completar la anterior. Los recorridos **preorden** y **por niveles** se usan en la opción 12 para mostrar la jerarquía con sangría y las misiones disponibles. Recoger objetos cambia el estado de las misiones; perderlos o deshacer una acción vuelve a bloquear lo que corresponda. Consultar/completar un nodo es **O(1)** promedio por clave; preorden y por niveles **O(n)** en tiempo y **O(n)** en espacio para los resultados.
 
-![Árbol de misiones](diagramas/arbol_misiones.png)
+[Ver diagrama del árbol de misiones (Mermaid)](diagramas/arbol_misiones.md)
 
 ## Diccionario — `estado_mundo.py`
 
@@ -48,7 +48,7 @@ Al moverse, el **grafo** verifica que las salas estén conectadas; el **dicciona
 
 ## Casos límite y pruebas
 
-Se prueban: BFS/DFS con nodos inexistentes o aislados, misión inexistente/repetida/bloqueada, consulta de clave inexistente, restauración de diccionario, tesoros obligatorios en mazmorras aleatorias, y deshacer la recogida de la capa. El menú principal valida texto, `0`, negativos y números fuera de rango. Se conserva la cola vacía y el historial vacío sin excepciones. Ver `pruebas/test_estructuras.py` y `evidencia_ejecucion.txt`.
+Las pruebas se pueden ejecutar con `python -m unittest discover -s pruebas -v`. Se prueban: BFS/DFS con nodos inexistentes o aislados, misión inexistente/repetida/bloqueada, consulta de clave inexistente, restauración de diccionario, tesoros obligatorios en mazmorras aleatorias, y deshacer la recogida de la capa. El menú principal valida texto, `0`, negativos y números fuera de rango. Se conserva la cola vacía y el historial vacío sin excepciones. Ver `pruebas/test_estructuras.py`, `pruebas/test_integracion_extra.py` y `evidencia_ejecucion.txt`. Este último es un registro de una ejecución anterior; después de integrar cambios hay que ejecutar nuevamente las pruebas.
 
 ## Archivos
 
@@ -62,19 +62,25 @@ grafo.py                # Grafo genérico, BFS y DFS (CP3)
 misiones.py             # Árbol de misiones (CP3)
 estado_mundo.py         # Diccionario de estado (CP3)
 pruebas/test_estructuras.py
-diagramas/mapa_grafo.png
-diagramas/arbol_misiones.png
+pruebas/test_integracion_extra.py
+diagramas/mapa_grafo.md
+diagramas/arbol_misiones.md
 evidencia_ejecucion.txt
 ```
 
-## Participación del equipo (completar con aportes reales)
+## Participación del equipo
 
-| Integrante / GitHub | Aporte real | Commits / PR |
+Los enlaces siguientes documentan los aportes que quedaron fusionados mediante Pull Requests. No se atribuyen cambios no comprobados.
+
+| Integrante / GitHub | Aporte integrado | Evidencia |
 |---|---|---|
-Daniel Menjivar
-| Giselle Ramirez | Grafo y navegación |
-| Valeria Gutierrez | Árbol de misiones |
-| Ariela Argueta | Estado del mundo |
-| Milena Portillo | Integración, pruebas y documentación |
+| Daniel Menjivar — @danielmenjivar2006-web | Coordinación del repositorio e integración de cambios | [Repositorio e historial](../../commits/main) |
+| Ariela Argueta — @arielaargueta | Copia profunda y restauración del estado | [PR #1](../../pull/1) |
+| Milena Portillo — @milenaph06-cell | Pruebas adicionales de integración | [PR #2](../../pull/2) |
+| Rama `cp3-avggutierrez05-star` | Validaciones y mejoras del árbol de misiones; autoría individual por confirmar | [PR #3](../../pull/3) |
 
+**Pendiente de verificar con el equipo:** contribuciones individuales que no aparecen en estos Pull Requests. No se asignan automáticamente a una persona sin comprobar la autoría.
 
+## Entrega
+
+La versión de evaluación se identifica con el tag `checkpoint-3`. Si se fusionan correcciones después de crear ese tag, hay que actualizar la versión de entrega o generar un nuevo tag acordado con el docente. La rama `main` puede contener mejoras posteriores al tag.
