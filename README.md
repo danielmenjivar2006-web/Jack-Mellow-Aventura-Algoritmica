@@ -68,19 +68,29 @@ diagramas/arbol_misiones.md
 evidencia_ejecucion.txt
 ```
 
-## Participación del equipo
+## Integrantes del equipo
 
-Los enlaces siguientes documentan los aportes que quedaron fusionados mediante Pull Requests. No se atribuyen cambios no comprobados.
+Este proyecto fue presentado por los siguientes cinco integrantes:
 
-| Integrante / GitHub | Aporte integrado | Evidencia |
-|---|---|---|
-| Daniel Menjivar — @danielmenjivar2006-web | Coordinación del repositorio e integración de cambios | [Repositorio e historial](../../commits/main) |
-| Ariela Argueta — @arielaargueta | Copia profunda y restauración del estado | [PR #1](../../pull/1) |
-| Milena Portillo — @milenaph06-cell | Pruebas adicionales de integración | [PR #2](../../pull/2) |
-| Rama `cp3-avggutierrez05-star` | Validaciones y mejoras del árbol de misiones; autoría individual por confirmar | [PR #3](../../pull/3) |
+1. **Ariela Argueta**
+2. **Giselle Ramirez**
+3. **Daniel Menjivar**
+4. **Milena Potillo**
+5. **Valeria Gutierrez**
 
-**Pendiente de verificar con el equipo:** contribuciones individuales que no aparecen en estos Pull Requests. No se asignan automáticamente a una persona sin comprobar la autoría.
+## Registro de colaboración en GitHub
+
+Las contribuciones identificables en el historial incluyen:
+
+| Evidencia | Descripción |
+|---|---|
+| [PR #1](../../pull/1) — @arielaargueta | Mejora de copia profunda y restauración del estado del mundo |
+| [PR #2](../../pull/2) — @milenaph06-cell | Pruebas adicionales de integración |
+| [PR #3](../../pull/3) — rama `cp3-avggutierrez05-star` | Validaciones y mejoras del árbol de misiones; PR integrado por Daniel |
+| [PR #4](../../pull/4) — @danielmenjivar2006-web | Integración de pruebas, diagramas y documentación con asistencia de IA |
+
+La lista de integrantes identifica al equipo completo, pero no pretende atribuir cada cambio a una persona sin comprobar su autoría. Las ramas y los commits del repositorio permiten consultar el trabajo registrado.
 
 ## Entrega
 
-La versión de evaluación se identifica con el tag `checkpoint-3`. Si se fusionan correcciones después de crear ese tag, hay que actualizar la versión de entrega o generar un nuevo tag acordado con el docente. La rama `main` puede contener mejoras posteriores al tag.
+La versión de evaluación se identifica con el tag `checkpoint-3`. La rama `main` contiene las correcciones y pruebas más recientes. Si el tag no apunta al último commit de `main`, el código descargado desde la release puede corresponder a una versión anterior.
