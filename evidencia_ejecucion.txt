@@ -1,0 +1,113 @@
+PRUEBAS AUTOMATICAS
+test_arbol_y_recorridos (test_estructuras.PruebasCheckpoint3.test_arbol_y_recorridos) ... ok
+test_diccionario (test_estructuras.PruebasCheckpoint3.test_diccionario) ... ok
+test_grafo_generico_y_casos_limite (test_estructuras.PruebasCheckpoint3.test_grafo_generico_y_casos_limite) ... ok
+test_mazmorra_tiene_ambos_objetos_y_grafo (test_estructuras.PruebasCheckpoint3.test_mazmorra_tiene_ambos_objetos_y_grafo) ... ok
+test_recoger_y_deshacer_restauran_estado_y_misiones (test_estructuras.PruebasCheckpoint3.test_recoger_y_deshacer_restauran_estado_y_misiones) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
+
+PARTIDA DE DEMOSTRACION
+======================================
+     AVENTURA DE JACK MELLOW
+      La Mazmorra de Dracor
+======================================
+
+Dracor, con ayuda de Goomba, ha secuestrado a la princesa.
+Jack Mellow fue expulsado del castillo y comienza su misión de rescate.
+
+En el pub medieval, el hada le entrega objetos para el viaje:
+Pocion de vida agregado al inventario.
+Pocion de vida agregado al inventario.
+Manzana agregado al inventario.
+Espada oxidada agregado al inventario.
+
+Tras cruzar el bosque, Jack encuentra la entrada a la mazmorra...
+Mazmorra generada: 8 salas, profundidad 2
+Salas por nivel -> nivel 0: 1, nivel 1: 2, nivel 2: 5
+Entrada de la Mazmorra  <-- Jack está aquí
+|-- Cueva de Murciélagos
+    |-- Almacén de Barriles  [Tesoro: Llave dorada]
+    |-- Salón de los Tapices  [Tesoro: Espada de caballero]
+|-- Sala de Armaduras
+    |-- Cripta de los Caballeros  [Tesoro: Capa Invisible]
+    |-- Galería de Retratos  [Tesoro: Pocion de vida]
+    |-- Celda del Prisionero  [Jefe: Dracor]
+Eventos esperando en la cola: 8
+Objetivo: encuentra la Capa Invisible y la Llave dorada para llegar a Dracor.
+Usa BFS, DFS y el árbol de misiones desde el menú.
+
+Estás en: Entrada de la Mazmorra  |  Vida de Jack: 100/100
+1. Moverse              2. Recoger objeto       3. Ver inventario
+4. Deshacer acción      5. Deshacer varias      6. Ver historial
+7. Ver turnos y eventos 8. Ver mapa             9. Salir
+10. Buscar ruta BFS    11. Explorar DFS       12. Misiones y estado
+Opción: Árbol de misiones (preorden):
+[OK] Iniciar el rescate
+  [ ] Explorar la mazmorra
+    [ ] Conseguir la Capa Invisible
+      [ ] Conseguir la Llave dorada
+        [ ] Derrotar a Dracor y rescatar a la princesa
+Misiones disponibles (recorrido por niveles):
+  - Explorar la mazmorra
+Ubicación: Entrada de la Mazmorra | Salas visitadas: 1 | Capa: False | Llave: False
+Banderas del mundo: {'tiene_capa': False, 'tiene_llave': False, 'dracor_derrotado': False}
+
+Estás en: Entrada de la Mazmorra  |  Vida de Jack: 100/100
+1. Moverse              2. Recoger objeto       3. Ver inventario
+4. Deshacer acción      5. Deshacer varias      6. Ver historial
+7. Ver turnos y eventos 8. Ver mapa             9. Salir
+10. Buscar ruta BFS    11. Explorar DFS       12. Misiones y estado
+Opción: Destinos de la mazmorra:
+  - Almacén de Barriles
+  - Celda del Prisionero
+  - Cripta de los Caballeros
+  - Cueva de Murciélagos
+  - Entrada de la Mazmorra
+  - Galería de Retratos
+  - Sala de Armaduras
+  - Salón de los Tapices
+Destino para BFS: No existe una ruta hasta ese destino, o la sala no existe.
+
+Estás en: Entrada de la Mazmorra  |  Vida de Jack: 100/100
+1. Moverse              2. Recoger objeto       3. Ver inventario
+4. Deshacer acción      5. Deshacer varias      6. Ver historial
+7. Ver turnos y eventos 8. Ver mapa             9. Salir
+10. Buscar ruta BFS    11. Explorar DFS       12. Misiones y estado
+Opción: Zonas alcanzables por DFS: Entrada de la Mazmorra -> Cueva de Murciélagos -> Almacén de Barriles -> Salón de los Tapices -> Sala de Armaduras -> Celda del Prisionero -> Cripta de los Caballeros -> Galería de Retratos
+
+Estás en: Entrada de la Mazmorra  |  Vida de Jack: 100/100
+1. Moverse              2. Recoger objeto       3. Ver inventario
+4. Deshacer acción      5. Deshacer varias      6. Ver historial
+7. Ver turnos y eventos 8. Ver mapa             9. Salir
+10. Buscar ruta BFS    11. Explorar DFS       12. Misiones y estado
+Opción: Opción no válida. Elige un número del 1 al 12.
+
+Estás en: Entrada de la Mazmorra  |  Vida de Jack: 100/100
+1. Moverse              2. Recoger objeto       3. Ver inventario
+4. Deshacer acción      5. Deshacer varias      6. Ver historial
+7. Ver turnos y eventos 8. Ver mapa             9. Salir
+10. Buscar ruta BFS    11. Explorar DFS       12. Misiones y estado
+Opción: Opción no válida. Elige un número del 1 al 12.
+
+Estás en: Entrada de la Mazmorra  |  Vida de Jack: 100/100
+1. Moverse              2. Recoger objeto       3. Ver inventario
+4. Deshacer acción      5. Deshacer varias      6. Ver historial
+7. Ver turnos y eventos 8. Ver mapa             9. Salir
+10. Buscar ruta BFS    11. Explorar DFS       12. Misiones y estado
+Opción: Opción no válida. Elige un número del 1 al 12.
+
+Estás en: Entrada de la Mazmorra  |  Vida de Jack: 100/100
+1. Moverse              2. Recoger objeto       3. Ver inventario
+4. Deshacer acción      5. Deshacer varias      6. Ver historial
+7. Ver turnos y eventos 8. Ver mapa             9. Salir
+10. Buscar ruta BFS    11. Explorar DFS       12. Misiones y estado
+Opción: Jack abandona la mazmorra por ahora. ¡La princesa sigue esperando!
+
+======================================
+Movimientos realizados: 0
+Objetos recogidos: 0
+======================================
