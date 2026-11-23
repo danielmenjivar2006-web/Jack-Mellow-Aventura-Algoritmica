@@ -1,0 +1,29 @@
+name: Sincronizar entrega Checkpoint 3
+on:
+  push:
+    paths:
+      - '.github/workflows/sincronizar-entrega.yml'
+permissions:
+  contents: write
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Actualizar tag y release al ultimo main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          MAIN_SHA="${GITHUB_SHA}"
+          CURRENT_SHA="$(gh api "repos/$GH_REPO/git/ref/tags/checkpoint-3" --jq '.object.sha')"
+          echo "Tag anterior: $CURRENT_SHA"
+          echo "Main actualizado: $MAIN_SHA"
+          if [ "$CURRENT_SHA" != "$MAIN_SHA" ]; then
+            gh api --method PATCH "repos/$GH_REPO/git/refs/tags/checkpoint-3" -f sha="$MAIN_SHA" -F force=true >/dev/null
+          fi
+          RELEASE_ID="$(gh api "repos/$GH_REPO/releases/tags/checkpoint-3" --jq '.id')"
+          gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F prerelease=false -f target_commitish=main >/dev/null
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/checkpoint-3" --jq '.object.sha')" = "$MAIN_SHA"
+          echo "Entrega actualizada correctamente."
