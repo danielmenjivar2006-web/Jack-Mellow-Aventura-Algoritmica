@@ -12,6 +12,7 @@ class PruebasIntegracionExtra(unittest.TestCase):
         self.assertFalse(misiones.disponible('capa'))
         registrar_bloqueo(estado,'Calabozo')
         self.assertEqual(estado['ultimo_bloqueo'],'Calabozo')
+        self.assertEqual(grafo.bfs('Templo', 'Calabozo'), ['Templo', 'Calabozo'])
         restaurar_estado(estado,anterior)
         self.assertNotIn('ultimo_bloqueo',estado)
 
