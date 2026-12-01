@@ -442,6 +442,16 @@ def jugar():
 
 if __name__ == "__main__":
     try:
-        jugar()
+        import sys
+        if "--consola" in sys.argv or not sys.stdin.isatty():
+            jugar()
+        else:
+            try:
+                from interfaz import jugar_grafico
+            except ImportError:
+                print("Instala Pygame: python -m pip install -r requirements.txt")
+                jugar()
+            else:
+                jugar_grafico()
     except (KeyboardInterrupt, EOFError):
         print("\nPartida interrumpida. ¡Hasta la próxima!")
