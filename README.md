@@ -103,3 +103,7 @@ Inicio: `python main.py`. Respaldo: `python main.py --consola`.
 Controles: flechas para caminar, E para entrar o recoger, espacio para avanzar un turno de combate, H para curar, U para deshacer, B para BFS hacia el objetivo, D para DFS, F para buscar inventario, Escape para salir. R reinicia al terminar. El ranking usa ordenamiento por inserción y se guarda localmente. La búsqueda lineal es O(n), el ordenamiento O(n²). La mazmorra usa una semilla fija para facilitar la defensa. Las instantáneas de deshacer requieren copiar el estado, inventario y objetos; no son O(1) aunque apilar y desapilar sí lo sean.
 
 Pruebas: `python -m unittest discover -s pruebas -v`. La versión gráfica fue desarrollada con asistencia de IA y requiere revisión y ensayo por el equipo.
+
+## Aventura Deluxe
+
+El menú gráfico permite iniciar una aventura con semilla variable o una demostración con semilla 42, consultar el ranking y los créditos. Usa el ratón para seleccionar opciones, flechas para caminar y P o Escape para pausar. Los sprites y escenarios se dibujan mediante código original en `arte.py`. Esta revisión requiere pruebas de ejecución antes de publicarse como entrega final.
