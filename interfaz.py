@@ -1,0 +1,145 @@
+"""Interfaz 2D de Jack Mellow. Arte vectorial dibujado con Pygame."""
+import pygame as pg
+from motor_final import Partida, buscar, ordenar
+import json
+from pathlib import Path
+
+def jugar_grafico():
+    pg.init()
+    pantalla=pg.display.set_mode((1100,720))
+    pg.display.set_caption("Jack Mellow | La fortaleza de Dracor")
+    reloj=pg.time.Clock()
+    fuente=pg.font.SysFont("consolas",17)
+    grande=pg.font.SysFont("georgia",30,bold=True)
+    p=Partida(42)
+    x,y=340,330
+    ruta=[]
+    dfs=[]
+    consulta=""
+    buscando=False
+    guardado=False
+    archivo=Path.home()/".jack_mellow_ranking.json"
+    try:
+        ranking=json.loads(archivo.read_text())
+        if not isinstance(ranking,list): ranking=[]
+        ranking=[r for r in ranking if isinstance(r,dict) and isinstance(r.get("puntos"),int)]
+    except (OSError,ValueError): ranking=[]
+    def texto(s,px,py,color=(230,222,194),f=None):
+        pantalla.blit((f or fuente).render(str(s),True,color),(px,py))
+    def panel(rect):
+        pg.draw.rect(pantalla,(24,31,42),rect,border_radius=8)
+        pg.draw.rect(pantalla,(102,91,65),rect,2,border_radius=8)
+    def barra(px,py,w,v,maximo,color):
+        pg.draw.rect(pantalla,(55,35,40),(px,py,w,12))
+        pg.draw.rect(pantalla,color,(px,py,int(w*max(0,v)/maximo),12))
+    def caballero(px,py):
+        pg.draw.ellipse(pantalla,(15,19,25),(px-17,py+12,34,10))
+        pg.draw.rect(pantalla,(40,105,155),(px-12,py-5,24,24))
+        pg.draw.rect(pantalla,(170,181,190),(px-13,py-20,26,20))
+        pg.draw.rect(pantalla,(45,50,62),(px-9,py-12,18,5))
+        pg.draw.rect(pantalla,(220,184,78),(px+13,py-3,5,20))
+        pg.draw.rect(pantalla,(210,220,230),(px+13,py-23,5,22))
+    activo=True
+    while activo:
+        conectadas=__import__("mazmorra").salas_conectadas(p.jugador["sala"])
+        puertas=[(pg.Rect(85+i*145,125,115,50),s) for i,s in enumerate(conectadas)]
+        for e in pg.event.get():
+            if e.type==pg.QUIT: activo=False
+            if e.type==pg.KEYDOWN:
+                if buscando:
+                    if e.key in (pg.K_RETURN,pg.K_ESCAPE): buscando=False
+                    elif e.key==pg.K_BACKSPACE: consulta=consulta[:-1]
+                    elif e.unicode.isprintable(): consulta=(consulta+e.unicode)[:24]
+                    continue
+                if e.key==pg.K_ESCAPE: activo=False
+                elif e.key==pg.K_f: buscando=True; consulta=""
+                elif e.key==pg.K_u and not p.resultado: p.deshacer(); x,y=340,330; ruta=[]
+                elif e.key==pg.K_h: p.curar()
+                elif e.key==pg.K_SPACE: p.atacar()
+                elif e.key==pg.K_e:
+                    puerta=next((s for r,s in puertas if r.inflate(45,65).collidepoint(x,y)),None)
+                    if puerta:
+                        antes=p.jugador["sala"]
+                        p.mover(puerta["nombre"])
+                        if antes is not p.jugador["sala"]: x,y=340,330
+                    elif abs(x-340)<65 and abs(y-330)<65: p.recoger()
+                    else: p.mensaje="Acércate a una puerta o al cofre."
+                elif e.key==pg.K_b:
+                    objetivo=next((n for n,s in p.salas.items() if s["objeto"]==("Capa Invisible" if not p.estado.get("tiene_capa") else "Llave dorada")),None)
+                    if p.estado.get("tiene_capa") and p.estado.get("tiene_llave"):
+                        objetivo=next(n for n,s in p.salas.items() if s["jefe"])
+                    ruta=p.grafo.bfs(p.jugador["sala"]["nombre"],objetivo) if objetivo else []
+                    p.mensaje="BFS: "+(" > ".join(ruta) if ruta else "Sin ruta")
+                elif e.key==pg.K_d: dfs=p.grafo.dfs(p.jugador["sala"]["nombre"]); p.mensaje="DFS: "+str(len(dfs))+" salas alcanzables"
+                elif e.key==pg.K_r and p.resultado: p=Partida(42); guardado=False; ruta=[]; dfs=[]; x,y=340,330
+        teclas=pg.key.get_pressed()
+        if not p.enemigo and not p.resultado and not buscando:
+            x=max(70,min(650,x+4*(teclas[pg.K_RIGHT]-teclas[pg.K_LEFT])))
+            y=max(135,min(480,y+4*(teclas[pg.K_DOWN]-teclas[pg.K_UP])))
+        pantalla.fill((12,17,25))
+        texto("JACK MELLOW",30,18,(230,190,90),grande)
+        texto(p.jugador["sala"]["nombre"],32,62)
+        panel((30,100,665,410))
+        for i in range(44,680,32):
+            for j in range(112,500,32):
+                pg.draw.rect(pantalla,(48+(i+j)%13,48+(i+j)%13,54+(i+j)%13),(i,j,30,30))
+        for r,s in puertas:
+            color=(205,170,65) if len(ruta)>1 and ruta[1]==s["nombre"] else (93,72,53)
+            pg.draw.rect(pantalla,color,r,border_radius=4)
+            texto(s["nombre"][:12],r.x+4,r.y+8)
+            texto("E: entrar",r.x+4,r.y+28)
+        if p.jugador["sala"]["objeto"]:
+            pg.draw.rect(pantalla,(155,91,37),(318,310,44,32),border_radius=4)
+            pg.draw.rect(pantalla,(235,185,64),(337,320,8,10))
+            texto(p.jugador["sala"]["objeto"],265,352)
+        caballero(x,y)
+        if p.enemigo:
+            panel((110,205,500,190))
+            texto(p.enemigo["nombre"],135,220,(240,120,100),grande)
+            pg.draw.polygon(pantalla,(160,50,65),[(430,270),(390,245),(410,310),(470,310),(490,245),(450,270)])
+            pg.draw.circle(pantalla,(210,85,80),(440,290),30)
+            barra(135,270,220,p.enemigo["vida"],p.enemigo["maximo"],(210,65,65))
+            texto("Turnos: "+" > ".join(p.turnos),135,325)
+            texto("ESPACIO: siguiente turno",135,350)
+        panel((710,20,375,680))
+        texto("VIDA  "+str(p.jugador["vida"])+"/100",730,36)
+        barra(730,62,330,p.jugador["vida"],100,(65,190,100))
+        texto("Puntos: "+str(p.puntos)+" | Pila: "+str(len(p.historial)),730,88)
+        texto("INVENTARIO [F buscar]",730,120,(230,190,90))
+        texto("Filtro: "+consulta,730,143)
+        for i,obj in enumerate(buscar(p.jugador["inventario"],consulta)[:7]): texto(obj,740,166+i*20)
+        texto("MISIONES",730,315,(230,190,90))
+        for i,(k,t,c,d) in enumerate(p.misiones.por_niveles()):
+            texto(("[OK] " if c else "[>] " if d else "[X] ")+t[:29],730,340+i*22,(120,220,145) if c else (220,210,180))
+        texto("COLA DE EVENTOS: "+str(len(p.eventos)),730,465)
+        if p.eventos: texto(p.eventos[0]["descripcion"][:34],730,488)
+        texto("MAPA / BFS / DFS",730,520,(230,190,90))
+        niveles={}
+        for n,s in p.salas.items(): niveles.setdefault(s["nivel"],[]).append(n)
+        pos={}
+        for nivel,nombres in niveles.items():
+            for i,n in enumerate(nombres): pos[n]=(735+int((i+.5)*320/len(nombres)),550+nivel*55)
+        for n,s in p.salas.items():
+            if s["padre"]: pg.draw.line(pantalla,(95,105,115),pos[n],pos[s["padre"]["nombre"]],2)
+        for a,b in zip(ruta,ruta[1:]): pg.draw.line(pantalla,(240,190,65),pos[a],pos[b],4)
+        for n,pt in pos.items():
+            pg.draw.circle(pantalla,(80,210,130) if n==p.jugador["sala"]["nombre"] else (210,170,70) if n in ruta else (110,150,190) if n in dfs else (110,110,115),pt,8)
+        panel((30,525,665,175))
+        mensaje=p.mensaje
+        for i in range(0,min(len(mensaje),180),65): texto(mensaje[i:i+65],45,540+i//65*22)
+        texto("Flechas: caminar | E: interactuar | H: curar",45,615)
+        texto("B: ruta BFS | D: DFS | U: deshacer | ESC: salir",45,645)
+        if p.resultado:
+            if not guardado:
+                ranking=ordenar(ranking+[{"puntos":p.puntos,"resultado":p.resultado}])[:10]
+                try: archivo.write_text(json.dumps(ranking))
+                except OSError: pass
+                guardado=True
+            panel((110,180,500,280))
+            texto("VICTORIA" if p.resultado=="victoria" else "DERROTA",140,200,(230,190,90),grande)
+            texto("Ranking - mejores puntuaciones",140,250)
+            for i,r in enumerate(ranking[:5]): texto(str(i+1)+". "+str(r["puntos"])+" puntos",140,280+i*22)
+            texto("R: nueva partida | ESC: salir",140,420)
+        pg.display.flip()
+        reloj.tick(60)
+    pg.quit()
