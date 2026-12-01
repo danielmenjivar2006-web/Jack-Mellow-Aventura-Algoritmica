@@ -2,6 +2,8 @@
 import pygame as pg
 from motor_final import Partida, buscar, ordenar
 import json
+from arte import escenario, heroe, icono
+import random
 from pathlib import Path
 
 def jugar_grafico():
@@ -39,8 +41,46 @@ def jugar_grafico():
         pg.draw.rect(pantalla,(45,50,62),(px-9,py-12,18,5))
         pg.draw.rect(pantalla,(220,184,78),(px+13,py-3,5,20))
         pg.draw.rect(pantalla,(210,220,230),(px+13,py-23,5,22))
+    modo='inicio'
+    ataque_hasta=0
+    moviendo=False
+    botones=[('Nueva aventura', 'aventura'),('Demostración', 'demo'),('Ranking', 'ranking'),('Controles y créditos', 'ayuda'),('Salir', 'salir')]
     activo=True
     while activo:
+        if modo != 'juego':
+            pantalla.fill((13,20,31))
+            escenario(pantalla,"Castillo",pg.time.get_ticks())
+            panel((160,70,780,580))
+            texto("JACK MELLOW",365,105,(240,196,90),grande)
+            texto("AVENTURA ALGORÍTMICA",365,150)
+            opciones=botones if modo=='inicio' else [('Volver','inicio')]
+            if modo=='ranking':
+                for i,r in enumerate(ranking[:10]): texto(f"{i+1}. {r['puntos']} puntos",390,205+i*25)
+            if modo=='ayuda':
+                for i,linea in enumerate(["Flechas: caminar | E: interactuar","Espacio: turno de combate | H: curar","B: BFS | D: DFS | U: deshacer | F: buscar","P: pausa | ESC: menú","Equipo: Ariela Argueta, Giselle Ramirez,","Daniel Menjivar, Milena Potillo, Valeria Gutierrez"]):
+                    texto(linea,205,215+i*32)
+            if modo=='pausa':
+                opciones=[('Continuar','juego'),('Menú principal','inicio')]
+            rects=[(pg.Rect(365,220+i*65 if modo in ('inicio','pausa') else 570,370,48),t,a) for i,(t,a) in enumerate(opciones)]
+            for rect,t,a in rects:
+                pg.draw.rect(pantalla,(65,92,105) if rect.collidepoint(pg.mouse.get_pos()) else (43,57,73),rect,border_radius=8)
+                texto(t,rect.x+18,rect.y+13)
+            for e in pg.event.get():
+                if e.type==pg.QUIT: activo=False
+                if e.type==pg.MOUSEBUTTONDOWN and e.button==1:
+                    for rect,t,a in rects:
+                        if rect.collidepoint(e.pos):
+                            if a=='salir': activo=False
+                            elif a in ('aventura','demo'):
+                                p=Partida(42 if a=='demo' else random.randrange(1000000))
+                                x,y=340,330
+                                ruta=[]; dfs=[]; consulta=""; guardado=False
+                                modo='juego'
+                            else: modo=a
+                if e.type==pg.KEYDOWN and e.key==pg.K_ESCAPE: modo='juego' if modo=='pausa' else 'inicio'
+            pg.display.flip()
+            reloj.tick(60)
+            continue
         conectadas=__import__("mazmorra").salas_conectadas(p.jugador["sala"])
         puertas=[(pg.Rect(85+i*145,125,115,50),s) for i,s in enumerate(conectadas)]
         for e in pg.event.get():
@@ -51,11 +91,11 @@ def jugar_grafico():
                     elif e.key==pg.K_BACKSPACE: consulta=consulta[:-1]
                     elif e.unicode.isprintable(): consulta=(consulta+e.unicode)[:24]
                     continue
-                if e.key==pg.K_ESCAPE: activo=False
+                if e.key in (pg.K_ESCAPE,pg.K_p): modo='pausa'
                 elif e.key==pg.K_f: buscando=True; consulta=""
                 elif e.key==pg.K_u and not p.resultado: p.deshacer(); x,y=340,330; ruta=[]
                 elif e.key==pg.K_h: p.curar()
-                elif e.key==pg.K_SPACE: p.atacar()
+                elif e.key==pg.K_SPACE: p.atacar(); ataque_hasta=pg.time.get_ticks()+250
                 elif e.key==pg.K_e:
                     puerta=next((s for r,s in puertas if r.inflate(45,65).collidepoint(x,y)),None)
                     if puerta:
@@ -73,16 +113,15 @@ def jugar_grafico():
                 elif e.key==pg.K_d: dfs=p.grafo.dfs(p.jugador["sala"]["nombre"]); p.mensaje="DFS: "+str(len(dfs))+" salas alcanzables"
                 elif e.key==pg.K_r and p.resultado: p=Partida(42); guardado=False; ruta=[]; dfs=[]; x,y=340,330
         teclas=pg.key.get_pressed()
+        moviendo=any(teclas[k] for k in (pg.K_UP,pg.K_DOWN,pg.K_LEFT,pg.K_RIGHT,pg.K_w,pg.K_a,pg.K_s))
         if not p.enemigo and not p.resultado and not buscando:
-            x=max(70,min(650,x+4*(teclas[pg.K_RIGHT]-teclas[pg.K_LEFT])))
-            y=max(135,min(480,y+4*(teclas[pg.K_DOWN]-teclas[pg.K_UP])))
+            x=max(70,min(650,x+4*(teclas[pg.K_RIGHT]-max(teclas[pg.K_LEFT],teclas[pg.K_a]))))
+            y=max(135,min(480,y+4*(max(teclas[pg.K_DOWN],teclas[pg.K_s])-max(teclas[pg.K_UP],teclas[pg.K_w]))))
         pantalla.fill((12,17,25))
         texto("JACK MELLOW",30,18,(230,190,90),grande)
         texto(p.jugador["sala"]["nombre"],32,62)
         panel((30,100,665,410))
-        for i in range(44,680,32):
-            for j in range(112,500,32):
-                pg.draw.rect(pantalla,(48+(i+j)%13,48+(i+j)%13,54+(i+j)%13),(i,j,30,30))
+        escenario(pantalla,p.jugador['sala']['nombre'],pg.time.get_ticks())
         for r,s in puertas:
             color=(205,170,65) if len(ruta)>1 and ruta[1]==s["nombre"] else (93,72,53)
             pg.draw.rect(pantalla,color,r,border_radius=4)
@@ -92,7 +131,7 @@ def jugar_grafico():
             pg.draw.rect(pantalla,(155,91,37),(318,310,44,32),border_radius=4)
             pg.draw.rect(pantalla,(235,185,64),(337,320,8,10))
             texto(p.jugador["sala"]["objeto"],265,352)
-        caballero(x,y)
+        heroe(pantalla,x,y,pg.time.get_ticks(),moviendo,pg.time.get_ticks()<ataque_hasta)
         if p.enemigo:
             panel((110,205,500,190))
             texto(p.enemigo["nombre"],135,220,(240,120,100),grande)
@@ -107,7 +146,9 @@ def jugar_grafico():
         texto("Puntos: "+str(p.puntos)+" | Pila: "+str(len(p.historial)),730,88)
         texto("INVENTARIO [F buscar]",730,120,(230,190,90))
         texto("Filtro: "+consulta,730,143)
-        for i,obj in enumerate(buscar(p.jugador["inventario"],consulta)[:7]): texto(obj,740,166+i*20)
+        for i,obj in enumerate(buscar(p.jugador["inventario"],consulta)[:7]):
+            icono(pantalla,obj,730,166+i*20)
+            texto(obj,755,166+i*20)
         texto("MISIONES",730,315,(230,190,90))
         for i,(k,t,c,d) in enumerate(p.misiones.por_niveles()):
             texto(("[OK] " if c else "[>] " if d else "[X] ")+t[:29],730,340+i*22,(120,220,145) if c else (220,210,180))
