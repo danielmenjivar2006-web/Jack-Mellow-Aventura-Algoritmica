@@ -41,6 +41,8 @@ def jugar_grafico():
         pg.draw.rect(pantalla,(45,50,62),(px-9,py-12,18,5))
         pg.draw.rect(pantalla,(220,184,78),(px+13,py-3,5,20))
         pg.draw.rect(pantalla,(210,220,230),(px+13,py-23,5,22))
+    academico=False
+    inventario_abierto=False
     modo='inicio'
     ataque_hasta=0
     moviendo=False
@@ -75,6 +77,8 @@ def jugar_grafico():
                                 p=Partida(42 if a=='demo' else random.randrange(1000000))
                                 x,y=340,330
                                 ruta=[]; dfs=[]; consulta=""; guardado=False
+                                academico=(a=='demo')
+                                inventario_abierto=False
                                 modo='juego'
                             else: modo=a
                 if e.type==pg.KEYDOWN and e.key==pg.K_ESCAPE: modo='juego' if modo=='pausa' else 'inicio'
@@ -92,7 +96,9 @@ def jugar_grafico():
                     elif e.unicode.isprintable(): consulta=(consulta+e.unicode)[:24]
                     continue
                 if e.key in (pg.K_ESCAPE,pg.K_p): modo='pausa'
-                elif e.key==pg.K_f: buscando=True; consulta=""
+                elif e.key==pg.K_F1: academico=not academico
+                elif e.key==pg.K_i: inventario_abierto=not inventario_abierto
+                elif e.key==pg.K_f: buscando=True; consulta=""; inventario_abierto=True
                 elif e.key==pg.K_u and not p.resultado: p.deshacer(); x,y=340,330; ruta=[]
                 elif e.key==pg.K_h: p.curar()
                 elif e.key==pg.K_SPACE: p.atacar(); ataque_hasta=pg.time.get_ticks()+250
@@ -101,7 +107,7 @@ def jugar_grafico():
                     if puerta:
                         antes=p.jugador["sala"]
                         p.mover(puerta["nombre"])
-                        if antes is not p.jugador["sala"]: x,y=340,330
+                        if antes is not p.jugador["sala"]: x,y=340,330; ruta=ruta[1:] if len(ruta)>1 and ruta[1]==puerta['nombre'] else []
                     elif abs(x-340)<65 and abs(y-330)<65: p.recoger()
                     else: p.mensaje="Acércate a una puerta o al cofre."
                 elif e.key==pg.K_b:
@@ -112,21 +118,31 @@ def jugar_grafico():
                     p.mensaje="BFS: "+(" > ".join(ruta) if ruta else "Sin ruta")
                 elif e.key==pg.K_d: dfs=p.grafo.dfs(p.jugador["sala"]["nombre"]); p.mensaje="DFS: "+str(len(dfs))+" salas alcanzables"
                 elif e.key==pg.K_r and p.resultado: p=Partida(42); guardado=False; ruta=[]; dfs=[]; x,y=340,330
+        conectadas=__import__('mazmorra').salas_conectadas(p.jugador['sala'])
+        puertas=[(pg.Rect(85+i*145,125,115,50),s) for i,s in enumerate(conectadas)]
         teclas=pg.key.get_pressed()
         moviendo=any(teclas[k] for k in (pg.K_UP,pg.K_DOWN,pg.K_LEFT,pg.K_RIGHT,pg.K_w,pg.K_a,pg.K_s))
         if not p.enemigo and not p.resultado and not buscando:
-            x=max(70,min(650,x+4*(teclas[pg.K_RIGHT]-max(teclas[pg.K_LEFT],teclas[pg.K_a]))))
-            y=max(135,min(480,y+4*(max(teclas[pg.K_DOWN],teclas[pg.K_s])-max(teclas[pg.K_UP],teclas[pg.K_w]))))
+            nx=max(70,min(650,x+4*(teclas[pg.K_RIGHT]-teclas[pg.K_LEFT])))
+            ny=max(135,min(480,y+4*(teclas[pg.K_DOWN]-teclas[pg.K_UP])))
+            obstaculos=[pg.Rect(180,454,45,26),pg.Rect(500,454,45,26)]
+            if not any(r.colliderect(pg.Rect(nx-10,y-8,20,20)) for r in obstaculos): x=nx
+            if not any(r.colliderect(pg.Rect(x-10,ny-8,20,20)) for r in obstaculos): y=ny
         pantalla.fill((12,17,25))
         texto("JACK MELLOW",30,18,(230,190,90),grande)
         texto(p.jugador["sala"]["nombre"],32,62)
         panel((30,100,665,410))
+        pantalla.set_clip(pg.Rect(32,102,661,406))
         escenario(pantalla,p.jugador['sala']['nombre'],pg.time.get_ticks())
+        pantalla.set_clip(None)
         for r,s in puertas:
             color=(205,170,65) if len(ruta)>1 and ruta[1]==s["nombre"] else (93,72,53)
-            pg.draw.rect(pantalla,color,r,border_radius=4)
-            texto(s["nombre"][:12],r.x+4,r.y+8)
-            texto("E: entrar",r.x+4,r.y+28)
+            pg.draw.rect(pantalla,(39,34,32),r.inflate(10,10),border_radius=10)
+            pg.draw.rect(pantalla,color,r,border_radius=7)
+            for dx in range(12,r.width,18): pg.draw.line(pantalla,(45,35,30),(r.x+dx,r.y+4),(r.x+dx,r.bottom-4),2)
+            pg.draw.circle(pantalla,(235,190,80),(r.right-13,r.centery),4)
+            texto(s["nombre"][:15],r.x,r.bottom+5)
+            if r.inflate(45,65).collidepoint(x,y): texto("E: entrar",r.x,r.y-20)
         if p.jugador["sala"]["objeto"]:
             pg.draw.rect(pantalla,(155,91,37),(318,310,44,32),border_radius=4)
             pg.draw.rect(pantalla,(235,185,64),(337,320,8,10))
@@ -169,7 +185,7 @@ def jugar_grafico():
         mensaje=p.mensaje
         for i in range(0,min(len(mensaje),180),65): texto(mensaje[i:i+65],45,540+i//65*22)
         texto("Flechas: caminar | E: interactuar | H: curar",45,615)
-        texto("B: ruta BFS | D: DFS | U: deshacer | ESC: salir",45,645)
+        texto("B: ruta | D: explorar | U: deshacer | F1: panel",45,645)
         if p.resultado:
             if not guardado:
                 ranking=ordenar(ranking+[{"puntos":p.puntos,"resultado":p.resultado}])[:10]
@@ -181,6 +197,23 @@ def jugar_grafico():
             texto("Ranking - mejores puntuaciones",140,250)
             for i,r in enumerate(ranking[:5]): texto(str(i+1)+". "+str(r["puntos"])+" puntos",140,280+i*22)
             texto("R: nueva partida | ESC: salir",140,420)
+        if not academico and not p.resultado:
+            original=pantalla.copy()
+            pantalla.fill((12,17,25))
+            vista=pg.transform.smoothscale(original.subsurface((30,100,665,410)),(1064,580))
+            pantalla.blit(vista,(18,75))
+            texto(p.jugador["sala"]["nombre"],25,12,(230,190,90),grande)
+            barra(800,24,260,p.jugador["vida"],100,(65,190,100))
+            texto("VIDA "+str(p.jugador["vida"]),800,40)
+            texto(p.mensaje[:100],25,665)
+            texto("E interactuar | ESP combate | H curar | I inventario | F1 datos | P pausa",25,690)
+            if inventario_abierto:
+                panel((690,85,390,350))
+                texto("INVENTARIO | I cerrar | F buscar",705,100)
+                texto("Filtro: "+consulta,705,130)
+                for i,obj in enumerate(buscar(p.jugador["inventario"],consulta)[:12]):
+                    icono(pantalla,obj,710,160+i*21)
+                    texto(obj,735,160+i*21)
         pg.display.flip()
         reloj.tick(60)
     pg.quit()
