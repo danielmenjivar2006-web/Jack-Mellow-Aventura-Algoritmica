@@ -107,3 +107,7 @@ Pruebas: `python -m unittest discover -s pruebas -v`. La versión gráfica fue d
 ## Aventura Deluxe
 
 El menú gráfico permite iniciar una aventura con semilla variable o una demostración con semilla 42, consultar el ranking y los créditos. Usa el ratón para seleccionar opciones, flechas para caminar y P o Escape para pausar. Los sprites y escenarios se dibujan mediante código original en `arte.py`. Esta revisión requiere pruebas de ejecución antes de publicarse como entrega final.
+
+## Vista inmersiva
+
+F1 alterna la vista de aventura y el panel académico sin modificar el estado de la partida. I abre el inventario y F permite filtrar sus objetos. El modo demostración inicia con el panel académico visible. Las colisiones impiden atravesar los obstáculos decorativos. Esta rama todavía requiere pruebas de ejecución y una partida completa antes de la entrega.
